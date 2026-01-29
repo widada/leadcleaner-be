@@ -1,0 +1,86 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: leadcleaner-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - ./uploads:/app/uploads
+      - ./exports:/app/exports
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - leadcleaner-net
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: leadcleaner-worker
+    command: celery -A workers.celery_app worker --loglevel=info --concurrency=4
+    volumes:
+      - .:/app
+      - ./uploads:/app/uploads
+      - ./exports:/app/exports
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - leadcleaner-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: leadcleaner-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - leadcleaner-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo:
+    image: mongo:7
+    container_name: leadcleaner-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=adminpassword
+      - MONGO_INITDB_DATABASE=leadcleaner
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - leadcleaner-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  leadcleaner-net:
+    driver: bridge
+
+volumes:
+  redis-data:
+  mongo-data:

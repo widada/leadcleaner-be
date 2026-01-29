@@ -1,0 +1,44 @@
+# FastAPI & Web
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+httpx==0.26.0
+aiofiles==23.2.1
+
+# Celery & Redis
+celery[redis]==5.3.6
+redis==5.0.1
+
+# MongoDB
+motor==3.3.2
+pymongo==4.6.1
+
+# Pydantic & Settings
+pydantic==2.6.1
+pydantic-settings==2.1.0
+
+# OpenAI
+openai==1.12.0
+
+# DNS for MX check
+dnspython==2.5.0
+
+# HTML parsing
+beautifulsoup4==4.12.3
+lxml==5.1.0
+
+# CSV handling
+python-csv==0.0.13
+
+# Utilities
+python-dotenv==1.0.1
+tenacity==8.2.3
+tldextract==5.1.1
+
+# Email validation
+email-validator==2.1.0.post1
+
+# Testing
+pytest==8.0.0
+pytest-asyncio==0.23.4
+pytest-cov==4.1.0
